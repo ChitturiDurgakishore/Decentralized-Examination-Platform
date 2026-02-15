@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Question</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Edit Question</h2>
+            <small class="text-muted">{{ question.exam.title }}</small>
+        </div>
+
+        <a href="/exams/questions/{{ question.exam.id }}/"
+           class="btn btn-outline-secondary">
+            ← Back to Questions
+        </a>
+    </div>
+
+    <!-- Edit Card -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="/exams/questions/{{ question.exam.id }}/"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button class="btn btn-success px-4">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
