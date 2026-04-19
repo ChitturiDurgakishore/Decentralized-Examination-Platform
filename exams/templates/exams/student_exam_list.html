@@ -1,124 +1,237 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-    <title>Available Exams</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student | Available Exams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --student-primary: #2563eb; /* Bright Blue */
+            --student-bg: #f8fafc;
+            --student-soft: #dbeafe;
+            --student-dark: #1e3a8a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--student-bg);
+            color: #334155;
+        }
+
+        .student-container {
+            padding: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Top Bar Profile */
+        .profile-chip {
+            background: white;
+            padding: 6px 16px;
+            border-radius: 50px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Instruction Card */
+        .instruction-card {
+            background: linear-gradient(to right, #eff6ff, #ffffff);
+            border-left: 5px solid var(--student-primary);
+            border-radius: 16px;
+        }
+
+        .instruction-card ul li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* Exam Table Card */
+        .exam-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .table-student thead th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1.25rem 1rem;
+        }
+
+        .exam-title {
+            font-weight: 700;
+            color: var(--student-dark);
+            font-size: 1rem;
+        }
+
+        /* Buttons */
+        .btn-start {
+            background-color: var(--student-primary);
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.2s;
+        }
+        .btn-start:hover {
+            background-color: var(--student-dark);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .status-badge {
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+        }
+
+        .btn-results {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-results:hover { background: var(--student-soft); color: var(--student-primary); }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
+<div class="student-container">
 
-    <!-- TOP BAR -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <!-- Left side title -->
-        <h2 class="fw-bold mb-0">Available Exams</h2>
-
-        <!-- Right side profile -->
-        <div class="d-flex align-items-center gap-2">
-
-            <!-- Profile icon (Bootstrap icon via emoji for simplicity) -->
-            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center"
-                 style="width:40px;height:40px;font-size:18px;">
-                👤
-            </div>
-
-            <!-- Username -->
-            <div class="fw-semibold">
-                {{ request.user.username }}
-            </div>
-
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Available Exams</h2>
+            <p class="text-muted small mb-0">Select an assessment to begin your session.</p>
         </div>
 
-    </div>
-
-    <!-- Instruction Card -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h5 class="card-title">Instructions</h5>
-            <ul class="mb-0">
-                <li>Once you start an exam, it cannot be restarted.</li>
-                <li>Leaving the page will automatically submit the exam.</li>
-                <li>Ensure stable internet before starting.</li>
-            </ul>
+        <div class="profile-chip">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:35px; height:35px;">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="text-start">
+                <div class="fw-bold lh-1 small">{{ request.user.username }}</div>
+                <small class="text-muted" style="font-size: 10px;">Student ID: #{{ request.user.id }}</small>
+            </div>
         </div>
     </div>
 
-    <!-- Exam Table -->
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <div class="instruction-card card mb-4 shadow-sm border-0">
+        <div class="card-body p-4">
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle-fill me-2"></i>Exam Code of Conduct</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <ul class="mb-0 text-secondary">
+                        <li><i class="bi bi-check2-circle text-primary me-2"></i>Single attempt per exam</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <ul class="mb-0 text-secondary">
+                        <li><i class="bi bi-check2-circle text-primary me-2"></i>No page refreshes allowed</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <ul class="mb-0 text-secondary">
+                        <li><i class="bi bi-check2-circle text-primary me-2"></i>Strict timing enforcement</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
+    <div class="exam-card card">
+        <div class="table-responsive">
+            <table class="table table-student table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>Title</th>
-                        <th>Subject</th>
-                        <th>Date</th>
-                        <th>Start</th>
-                        <th>End</th>
+                        <th class="ps-4">Examination Paper</th>
+                        <th>Schedule</th>
                         <th>Duration</th>
                         <th class="text-end">Status</th>
-                        <th class="text-center">Results</th>
+                        <th class="text-center">Final Report</th>
                     </tr>
                 </thead>
 
                 <tbody>
                 {% for exam in exams %}
                     <tr>
-                        <td><strong>{{ exam.title }}</strong></td>
-                        <td>{{ exam.subject }}</td>
-                        <td>{{ exam.exam_date }}</td>
-                        <td>{{ exam.start_time }}</td>
-                        <td>{{ exam.end_time }}</td>
-                        <td>{{ exam.duration_minutes }} min</td>
+                        <td class="ps-4">
+                            <div class="exam-title">{{ exam.title }}</div>
+                            <span class="badge bg-light text-primary border border-primary-subtle">{{ exam.subject }}</span>
+                        </td>
+                        
+                        <td>
+                            <div class="small fw-semibold text-dark">{{ exam.exam_date }}</div>
+                            <div class="text-muted small">{{ exam.start_time }} — {{ exam.end_time }}</div>
+                        </td>
 
-                        <!-- STATUS -->
-                        <td class="text-end">
+                        <td>
+                            <span class="text-muted small"><i class="bi bi-stopwatch me-1"></i>{{ exam.duration_minutes }} min</span>
+                        </td>
+
+                        <td class="text-end pe-4">
                             {% if exam.id in attempted_ids %}
-                                <span class="badge bg-warning text-dark">Attempted</span>
+                                <span class="status-badge bg-warning text-dark border border-warning-subtle">
+                                    <i class="bi bi-check-all me-1"></i> Attempted
+                                </span>
 
                             {% elif now.date > exam.exam_date or now.time > exam.end_time %}
-                                <span class="badge bg-danger">Expired</span>
+                                <span class="status-badge bg-light text-danger border border-danger-subtle">
+                                    <i class="bi bi-calendar-x me-1"></i> Expired
+                                </span>
 
                             {% else %}
-                                <a href="/exams/take/{{ exam.id }}/"
-                                   class="btn btn-success btn-sm px-3">
-                                    Start
+                                <a href="/exams/take/{{ exam.id }}/" class="btn btn-start shadow-sm">
+                                    Start Test
                                 </a>
                             {% endif %}
                         </td>
 
-                        <!-- RESULT COLUMN -->
                         <td class="text-center">
                             {% if exam.result_cid %}
                                 <a href="http://127.0.0.1:8080/ipfs/{{ exam.result_cid }}"
                                    target="_blank"
-                                   class="btn btn-sm btn-primary">
-                                   View Result PDF
+                                   class="btn btn-results px-3">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i> View Result
                                 </a>
                             {% else %}
-                                <span class="text-muted small">Not Released</span>
+                                <span class="text-muted small italic">Not Published</span>
                             {% endif %}
                         </td>
-
                     </tr>
 
                 {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
-                            No exams available
+                        <td colspan="5" class="text-center py-5">
+                            <div class="py-4">
+                                <i class="bi bi-journal-x fs-1 text-muted d-block mb-2"></i>
+                                <p class="text-muted fw-medium">No examinations are available for you right now.</p>
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}
                 </tbody>
-
             </table>
-
         </div>
     </div>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

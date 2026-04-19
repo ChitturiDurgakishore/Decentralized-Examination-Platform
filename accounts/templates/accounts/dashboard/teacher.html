@@ -1,81 +1,190 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Teacher Dashboard</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --teacher-primary: #0d9488; /* Teal 600 */
+            --teacher-dark: #0f766e;    /* Teal 700 */
+            --teacher-bg: #f0fdfa;      /* Teal 50 */
+            --teacher-soft: #ccfbf1;    /* Teal 100 */
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--teacher-bg);
+            color: #334155;
+        }
+
+        .teacher-container {
+            padding: 2.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .hero-card {
+            background: linear-gradient(135deg, var(--teacher-primary), var(--teacher-dark));
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.2);
+        }
+
+        /* Action Cards */
+        .action-card {
+            background: white;
+            border: 1px solid var(--teacher-soft);
+            border-radius: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
+            color: inherit;
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Table Styling */
+        .activity-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-teacher thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 1.25rem 1rem;
+            border-bottom: 2px solid var(--teacher-bg);
+        }
+
+        .btn-teacher {
+            background-color: var(--teacher-primary);
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border: none;
+        }
+
+        .btn-teacher:hover {
+            background-color: var(--teacher-dark);
+            color: white;
+        }
+
+        .log-action {
+            font-weight: 600;
+            color: var(--teacher-primary);
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
-
-    <!-- Header -->
-    <div class="mb-4">
-        <h2 class="fw-bold">Teacher Dashboard</h2>
-        <p class="text-muted">Manage exams and monitor your activity</p>
-    </div>
-
-    <!-- Teacher Info Card -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body d-flex justify-content-between align-items-center">
-            <div>
-                <h5 class="mb-1">{{ request.user.username }}</h5>
-                <small class="text-muted">Examiner Account</small>
-            </div>
-            <span class="badge bg-dark">Secure Mode Enabled</span>
+<div class="teacher-container">
+    
+    <div class="hero-card d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge mb-2" style="background: rgba(255,255,255,0.2);">Teacher Portal</span>
+            <h2 class="fw-bold mb-1">Welcome back, {{ request.user.username }}!</h2>
+            <p class="mb-0 opacity-75 small">You are currently in Secure Examiner Mode.</p>
+        </div>
+        <div class="d-none d-md-block">
+            <i class="bi bi-mortarboard fs-1 opacity-25"></i>
         </div>
     </div>
 
-    <!-- Actions -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h5 class="mb-3">Exam Controls</h5>
-
-            <a href="/exams/create/" class="btn btn-success me-2">
-                Create New Exam
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <a href="/exams/create/" class="action-card card h-100 p-4">
+                <div class="icon-box" style="background: #dcfce7; color: #166534;">
+                    <i class="bi bi-plus-circle-fill"></i>
+                </div>
+                <h5 class="fw-bold">Create New Exam</h5>
+                <p class="text-muted small mb-0">Set up schedules, duration, and question papers for students.</p>
             </a>
-
-            <a href="/exams/my-exams/" class="btn btn-primary">
-                My Exams
+        </div>
+        <div class="col-md-6">
+            <a href="/exams/my-exams/" class="action-card card h-100 p-4">
+                <div class="icon-box" style="background: #e0f2fe; color: #075985;">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <h5 class="fw-bold">My Exams</h5>
+                <p class="text-muted small mb-0">Review your scheduled exams, edit questions, and check results.</p>
             </a>
         </div>
     </div>
 
-    <!-- Recent Activity -->
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h5 class="mb-3">Recent Activity</h5>
-
-            <table class="table table-sm align-middle">
-                <thead class="table-light">
+    <div class="activity-card card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2"></i>My Recent Activity</h5>
+            <span class="badge bg-light text-dark border fw-normal">Live Tracking</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-teacher table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>Action</th>
-                        <th>Exam</th>
-                        <th>Time</th>
+                        <th class="ps-4">Action</th>
+                        <th>Target Exam</th>
+                        <th class="text-end pe-4">Timestamp</th>
                     </tr>
                 </thead>
-
                 <tbody>
                 {% for log in logs %}
                     <tr>
-                        <td>{{ log.action }}</td>
-                        <td>{{ log.exam.title }}</td>
-                        <td>{{ log.timestamp }}</td>
+                        <td class="ps-4">
+                            <span class="log-action">{{ log.action }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-medium text-dark">{{ log.exam.title }}</span>
+                        </td>
+                        <td class="text-end pe-4 text-muted small">
+                            {{ log.timestamp }}
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="3" class="text-center text-muted">
-                            No activity yet
+                        <td colspan="3" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                <p class="small">No recent activity found on your account.</p>
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
-
         </div>
     </div>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

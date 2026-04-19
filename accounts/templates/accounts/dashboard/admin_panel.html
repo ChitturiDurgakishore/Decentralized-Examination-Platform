@@ -1,134 +1,245 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin Panel</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System Administrator | Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --admin-dark: #0f172a; /* Deep Slate */
+            --admin-accent: #6366f1; /* Indigo */
+            --admin-bg: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--admin-bg);
+            color: #1e293b;
+        }
+
+        /* Sidebar Layout */
+        .sidebar {
+            background-color: var(--admin-dark);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 260px;
+            padding: 1.5rem;
+            z-index: 100;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 2.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-link i { margin-right: 12px; }
+
+        /* Admin Specific Components */
+        .admin-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-badge {
+            background: var(--admin-accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .table-admin thead {
+            background-color: #f8fafc;
+        }
+
+        .role-indicator {
+            width: 4px;
+            height: 24px;
+            background: var(--admin-accent);
+            border-radius: 2px;
+            margin-right: 12px;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 80px; padding: 1rem; text-align: center; }
+            .sidebar span { display: none; }
+            .main-content { margin-left: 80px; }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
+<nav class="sidebar shadow">
+    <div class="mb-5 px-2">
+        <h4 class="fw-bold text-white mb-0 mt-2"><i class="bi bi-shield-lock-fill me-2"></i><span>ADMIN</span></h4>
+        <small class="text-secondary">v2.0 System Root</small>
+    </div>
 
-    <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-0">Admin Dashboard</h2>
-            <small class="text-muted">System overview and monitoring</small>
+    <a href="/accounts/panel/" class="sidebar-link active">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+    </a>
+    <a href="/accounts/exams/" class="sidebar-link">
+        <i class="bi bi-journal-check"></i><span>Exams List</span>
+    </a>
+    <a href="/accounts/attempts/" class="sidebar-link">
+        <i class="bi bi-people"></i><span>Student Data</span>
+    </a>
+    <a href="/accounts/audit/" class="sidebar-link">
+        <i class="bi bi-journal-text"></i><span>Audit Logs</span>
+    </a>
+    
+    <hr class="my-4 border-secondary opacity-25">
+    
+    <a href="/admin/" class="sidebar-link text-warning">
+        <i class="bi bi-gear-fill"></i><span>Django Admin</span>
+    </a>
+</nav>
+
+<main class="main-content">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div class="d-flex align-items-center">
+            <div class="role-indicator"></div>
+            <h3 class="fw-bold mb-0">System Overview</h3>
         </div>
-
-        <div class="d-flex gap-2">
-            <a href="/accounts/panel/" class="btn btn-outline-secondary">
-                Refresh
-            </a>
-
-            <!-- ✅ NEW EXAMS LINK -->
-            <a href="/accounts/exams/" class="btn btn-primary">
-                View All Exams
-            </a>
+        <div class="dropdown">
+            <button class="btn btn-white border bg-white dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-1"></i> Root Administrator
+            </button>
         </div>
     </div>
 
-    <!-- STATS CARDS -->
-    <div class="row mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Total Exams</h6>
-                    <h2 class="fw-bold">{{ exam_count }}</h2>
+    <div class="row g-4 mb-5">
+        <div class="col-xl-4 col-md-6">
+            <div class="admin-card p-4 d-flex align-items-center">
+                <div class="rounded-circle bg-light p-3 me-3">
+                    <i class="bi bi-stack text-primary fs-4"></i>
+                </div>
+                <div>
+                    <p class="text-muted small fw-bold mb-0 uppercase">DATABASE EXAMS</p>
+                    <h3 class="fw-bold mb-0">{{ exam_count }}</h3>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Teachers</h6>
-                    <h2 class="fw-bold">{{ teacher_count }}</h2>
+        <div class="col-xl-4 col-md-6">
+            <div class="admin-card p-4 d-flex align-items-center">
+                <div class="rounded-circle bg-light p-3 me-3">
+                    <i class="bi bi-mortarboard text-success fs-4"></i>
+                </div>
+                <div>
+                    <p class="text-muted small fw-bold mb-0 uppercase">TOTAL TEACHERS</p>
+                    <h3 class="fw-bold mb-0">{{ teacher_count }}</h3>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Students</h6>
-                    <h2 class="fw-bold">{{ student_count }}</h2>
+        <div class="col-xl-4 col-md-6">
+            <div class="admin-card p-4 d-flex align-items-center">
+                <div class="rounded-circle bg-light p-3 me-3">
+                    <i class="bi bi-person-video3 text-info fs-4"></i>
+                </div>
+                <div>
+                    <p class="text-muted small fw-bold mb-0 uppercase">ACTIVE STUDENTS</p>
+                    <h3 class="fw-bold mb-0">{{ student_count }}</h3>
                 </div>
             </div>
         </div>
-
     </div>
 
-    <!-- RECENT ACTIVITY -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">Recent Activity</h5>
-
-                <a href="/accounts/audit/" class="btn btn-sm btn-outline-primary">
-                    Full Audit Logs
-                </a>
-            </div>
-
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-dark">
+    <div class="admin-card mb-5 overflow-hidden">
+        <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="bi bi-lightning-charge me-2"></i>Live System Logs</h5>
+            <a href="/accounts/panel/" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-repeat"></i> Sync
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-admin align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Action</th>
-                        <th>Exam</th>
-                        <th class="text-end">Time</th>
+                        <th class="ps-4">Admin User</th>
+                        <th>System Action</th>
+                        <th>Target Resource</th>
+                        <th class="text-end pe-4">Timestamp</th>
                     </tr>
                 </thead>
-
                 <tbody>
                 {% for log in recent_logs %}
                     <tr>
-                        <td><strong>{{ log.user }}</strong></td>
-                        <td>{{ log.action }}</td>
+                        <td class="ps-4">
+                            <span class="badge bg-dark rounded-pill me-2">Root</span>
+                            <span class="fw-semibold">{{ log.user }}</span>
+                        </td>
+                        <td>
+                            <code>{{ log.action }}</code>
+                        </td>
                         <td>
                             {% if log.exam %}
-                                {{ log.exam.title }}
+                                <span class="text-indigo fw-medium"><i class="bi bi-file-code me-1"></i>{{ log.exam.title }}</span>
                             {% else %}
-                                —
+                                <span class="text-muted small">Global Config</span>
                             {% endif %}
                         </td>
-                        <td class="text-end small text-muted">
+                        <td class="text-end pe-4 small text-secondary">
                             {{ log.timestamp }}
                         </td>
                     </tr>
-
                 {% empty %}
                     <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            No recent activity
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            No logs found in current session.
                         </td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
-
         </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div class="d-flex flex-wrap gap-2">
-        <a href="/accounts/attempts/" class="btn btn-primary">
-            View Student Attempts
-        </a>
-
-        <a href="/accounts/audit/" class="btn btn-outline-secondary">
-            Open Audit Logs
-        </a>
-
-        <!-- ✅ NEW EXAMS BUTTON HERE TOO -->
-        <a href="/accounts/exams/" class="btn btn-outline-success">
-            Manage Exams
-        </a>
+    <div class="row g-3">
+        <div class="col-auto">
+            <a href="/accounts/attempts/" class="btn btn-dark px-4 shadow-sm">
+                <i class="bi bi-database-fill-gear me-2"></i>Student Attempt Logs
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="/accounts/exams/" class="btn btn-outline-dark px-4 bg-white">
+                <i class="bi bi-pencil-square me-2"></i>Configure Exams
+            </a>
+        </div>
+        <div class="col-auto">
+            <a href="/accounts/audit/" class="btn btn-outline-danger px-4 bg-white">
+                <i class="bi bi-exclamation-octagon me-2"></i>Security Audit
+            </a>
+        </div>
     </div>
 
-</div>
+</main>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

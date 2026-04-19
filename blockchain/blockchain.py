@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 GANACHE_URL = "http://127.0.0.1:7545"
-CONTRACT_ADDRESS = "0xb31eF3679b520859A2451a6243e5F9C83b37c360"
+CONTRACT_ADDRESS = "0x5B38Da6a701c568545dCfcB03FcB875f56beddC4"
 
 # connect to ganache
 w3 = Web3(Web3.HTTPProvider(GANACHE_URL))

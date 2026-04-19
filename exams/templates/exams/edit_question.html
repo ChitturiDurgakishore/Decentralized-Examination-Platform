@@ -1,43 +1,147 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Edit Question</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher | Edit Question</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --teacher-main: #0d9488;
+            --teacher-bg: #f0fdfa;
+            --teacher-dark: #134e4a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--teacher-bg);
+            color: #334155;
+        }
+
+        .container {
+            max-width: 800px;
+        }
+
+        /* Edit Card Styling */
+        .edit-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.1);
+            overflow: hidden;
+        }
+
+        /* Header Accent */
+        .card-accent {
+            height: 6px;
+            background: linear-gradient(90deg, var(--teacher-main), var(--teacher-dark));
+        }
+
+        /* Force Django Form Styling */
+        form p {
+            margin-bottom: 1.5rem;
+        }
+
+        input, select, textarea {
+            width: 100% !important;
+            padding: 0.75rem 1rem !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            transition: all 0.2s;
+            background-color: #f8fafc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--teacher-main) !important;
+            background-color: #fff !important;
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1) !important;
+            outline: none;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        /* Buttons */
+        .btn-teacher-save {
+            background-color: var(--teacher-main);
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-teacher-save:hover {
+            background-color: var(--teacher-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-back {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-back:hover { color: var(--teacher-main); }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
 <div class="container py-5">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
         <div>
-            <h2 class="fw-bold mb-0">Edit Question</h2>
-            <small class="text-muted">{{ question.exam.title }}</small>
+            <h2 class="fw-bold mb-1" style="color: var(--teacher-dark);">
+                <i class="bi bi-pencil-square me-2"></i>Edit Question
+            </h2>
+            <div class="badge bg-white text-teal-700 border border-teal-200 px-3 py-2 rounded-pill" style="color: var(--teacher-main);">
+                <i class="bi bi-journal-text me-1"></i> {{ question.exam.title }}
+            </div>
         </div>
 
-        <a href="/exams/questions/{{ question.exam.id }}/"
-           class="btn btn-outline-secondary">
-            ← Back to Questions
+        <a href="/exams/questions/{{ question.exam.id }}/" class="btn-back">
+            <i class="bi bi-arrow-left-circle-fill fs-5"></i> Back to Questions
         </a>
     </div>
 
-    <!-- Edit Card -->
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <div class="edit-card card">
+        <div class="card-accent"></div>
+        <div class="card-body p-4 p-md-5">
+            
+            <div class="alert alert-info border-0 bg-light mb-4 d-flex align-items-center">
+                <i class="bi bi-info-circle-fill fs-4 me-3 text-teal-600" style="color: var(--teacher-main);"></i>
+                <small class="text-muted">
+                    Updating this question will immediately reflect in the student's exam paper. 
+                    Ensure all options and correct answers are verified.
+                </small>
+            </div>
 
             <form method="post">
                 {% csrf_token %}
+                
                 {{ form.as_p }}
 
-                <div class="d-flex justify-content-end gap-2 mt-3">
+                <div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top">
                     <a href="/exams/questions/{{ question.exam.id }}/"
-                       class="btn btn-outline-secondary">
-                        Cancel
+                       class="btn btn-light border px-4 rounded-3">
+                        Discard
                     </a>
 
-                    <button class="btn btn-success px-4">
-                        Save Changes
+                    <button type="submit" class="btn-teacher-save px-4 shadow-sm">
+                        <i class="bi bi-check-lg me-1"></i> Save Changes
                     </button>
                 </div>
             </form>
@@ -45,7 +149,12 @@
         </div>
     </div>
 
+    <p class="text-center text-muted small mt-4">
+        <i class="bi bi-shield-lock me-1"></i> Changes are tracked in the system audit logs.
+    </p>
+
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

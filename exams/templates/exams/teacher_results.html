@@ -1,107 +1,229 @@
 <!doctype html>
-<html>
-  <head>
-    <title>Results</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-  </head>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Results | {{ exam.title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-  <body class="bg-light">
-    <div class="container py-5">
+    <style>
+        :root {
+            --res-dark: #1e293b;
+            --res-accent: #4f46e5;
+            --res-bg: #f8fafc;
+        }
 
-      <!-- HEADER CARD -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div>
-            <h4 class="fw-bold mb-1">Exam Results</h4>
-            <div class="text-muted">{{ exam.title }}</div>
-          </div>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--res-bg);
+            color: #334155;
+        }
 
-          <button onclick="history.back()" class="btn btn-outline-secondary">
-            ← Back
-          </button>
+        .container { max-width: 1000px; }
+
+        /* Header Styling */
+        .results-header {
+            background: white;
+            border-radius: 16px;
+            border-bottom: 4px solid var(--res-accent);
+        }
+
+        /* Results Card */
+        .results-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .table-results thead th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1.25rem 1rem;
+        }
+
+        /* Score Badge */
+        .score-pill {
+            background: #eef2ff;
+            color: var(--res-accent);
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            min-width: 60px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        /* Action Buttons */
+        .btn-release {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-release:hover { background-color: #059669; transform: translateY(-1px); }
+
+        .btn-pdf {
+            background-color: var(--res-accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .ipfs-badge {
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <div class="results-header card shadow-sm mb-4">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-indigo-100 p-3 rounded-circle d-flex align-items-center justify-content-center" style="background: #e0e7ff; width: 50px; height: 50px;">
+                    <i class="bi bi-trophy-fill text-indigo-600" style="color: var(--res-accent);"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">Exam Performance Report</h4>
+                    <div class="text-muted small"><i class="bi bi-bookmark-check me-1"></i> {{ exam.title }}</div>
+                </div>
+            </div>
+
+            <button onclick="history.back()" class="btn btn-outline-secondary rounded-3 px-4">
+                <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
         </div>
-      </div>
-
-      <!-- RESULTS TABLE -->
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-dark">
-              <tr>
-                <th>Student</th>
-                <th>Status</th>
-                <th class="text-end">Marks</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {% for a in attempts %}
-              <tr>
-                <td><strong>{{ a.student.username }}</strong></td>
-
-                <td>
-                  {% if a.status == "SUBMITTED" %}
-                  <span class="badge bg-success">Submitted</span>
-                  {% else %}
-                  <span class="badge bg-secondary">{{ a.status }}</span>
-                  {% endif %}
-                </td>
-
-                <td class="text-end">
-                  {% if show_marks %}
-                    {% if a.marks_obtained != None %}
-                      <span class="badge bg-primary px-3">
-                        {{ a.marks_obtained }}
-                      </span>
-                    {% else %}
-                      <span class="text-muted">Pending</span>
-                    {% endif %}
-                  {% else %}
-                    <span class="text-muted small">Locked until exam ends</span>
-                  {% endif %}
-                </td>
-              </tr>
-              {% empty %}
-              <tr>
-                <td colspan="3" class="text-center text-muted py-4">
-                  No student attempts yet
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ACTION BUTTONS -->
-      {% if user.role == "ADMIN" and show_marks %}
-      <div class="mt-4 d-flex gap-2">
-
-        {% if not result_pdf %}
-        <!-- Release Results Button -->
-        <form method="POST" action="{% url 'release_results' exam.id %}">
-          {% csrf_token %}
-          <button class="btn btn-success">
-            Release Final Results
-          </button>
-        </form>
-        {% endif %}
-
-        {% if result_pdf %}
-        <!-- View PDF Button -->
-        <a href="http://127.0.0.1:8080/ipfs/{{ result_pdf.cid }}"
-           target="_blank"
-           class="btn btn-primary">
-           View Results PDF
-        </a>
-        {% endif %}
-
-      </div>
-      {% endif %}
-
     </div>
-  </body>
+
+    <div class="results-card card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">Student Scoreboard</h6>
+            <span class="badge bg-light text-dark border fw-normal">{{ attempts|length }} Attempts Found</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-results table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Examinee</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Score Obtained</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for a in attempts %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-2 rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="bi bi-person text-secondary"></i>
+                                    </div>
+                                    <span class="fw-semibold text-dark">{{ a.student.username }}</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if a.status == "SUBMITTED" %}
+                                    <span class="badge rounded-pill" style="background: #dcfce7; color: #15803d;">
+                                        <i class="bi bi-check2-all me-1"></i> Submitted
+                                    </span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-light text-secondary border">
+                                        {{ a.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-4">
+                                {% if show_marks %}
+                                    {% if a.marks_obtained != None %}
+                                        <span class="score-pill shadow-sm">
+                                            {{ a.marks_obtained }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small italic">Processing...</span>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-muted small">
+                                        <i class="bi bi-lock-fill me-1"></i> Under Seal
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-5">
+                                <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
+                                <span class="text-muted">No student participation data available for this exam.</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if user.role == "ADMIN" and show_marks %}
+    <div class="card border-0 shadow-sm" style="border-radius: 16px; background: #f1f5f9;">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill me-2 text-indigo-600"></i>Data Finalization</h6>
+                    <p class="text-muted small mb-0">Release results to the student portal or access the immutable PDF backup.</p>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-2">
+
+                        {% if not result_pdf %}
+                        <form method="POST" action="{% url 'release_results' exam.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-release shadow-sm">
+                                <i class="bi bi-broadcast me-1"></i> Release Results
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if result_pdf %}
+                        <div class="d-flex flex-column align-items-md-end">
+                            <a href="http://127.0.0.1:8080/ipfs/{{ result_pdf.cid }}" 
+                               target="_blank" 
+                               class="btn btn-pdf shadow-sm mb-2">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> View Results PDF
+                            </a>
+                            <span class="ipfs-badge"><i class="bi bi-cloud-check me-1"></i> IPFS: {{ result_pdf.cid|truncatechars:15 }}</span>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

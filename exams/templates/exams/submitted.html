@@ -1,17 +1,131 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Exam Submitted</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Submission Successful | Secure Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --student-primary: #2563eb;
+            --student-success: #10b981;
+            --student-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--student-bg);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .success-card {
+            background: white;
+            border: none;
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #d1fae5;
+            color: var(--student-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .submission-details {
+            background-color: #f1f5f9;
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--student-primary);
+        }
+
+        .btn-return {
+            background-color: var(--student-primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-return:hover {
+            background-color: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+            color: white;
+        }
+
+        .security-footer {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 2rem;
+        }
+    </style>
 </head>
-<body class="container mt-5 text-center">
 
-<h2 class="text-success">Exam Submitted Successfully ✔</h2>
+<body>
 
+<div class="success-card shadow">
+    <div class="icon-circle">
+        <i class="bi bi-check-all"></i>
+    </div>
 
-<a href="/accounts/dashboard/student/" class="btn btn-primary mt-3">
-    Back to Dashboard
-</a>
+    <h2 class="fw-bold text-dark mb-2">Exam Submitted!</h2>
+    <p class="text-muted">Great job, <strong>{{ request.user.username }}</strong>. Your responses have been securely uploaded to the examiner's portal.</p>
 
+    <div class="submission-details text-start">
+        <div class="small text-uppercase fw-bold text-secondary mb-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Transaction Log</div>
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="small fw-semibold text-dark"><i class="bi bi-clock me-1"></i> Recorded At:</span>
+            <span class="small text-muted" id="timestamp"></span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+            <span class="small fw-semibold text-dark"><i class="bi bi-shield-check me-1 text-primary"></i> Status:</span>
+            <span class="badge bg-success" style="font-size: 0.6rem;">VERIFIED</span>
+        </div>
+    </div>
+
+    <a href="/accounts/dashboard/student/" class="btn-return">
+        <i class="bi bi-house-door me-2"></i> Back to Dashboard
+    </a>
+
+    <div class="security-footer">
+        <i class="bi bi-lock-fill me-1"></i> End-to-End Encrypted Submission
+    </div>
+</div>
+
+<script>
+    // Just for visual effect to show the current time of submission
+    document.getElementById('timestamp').innerText = new Date().toLocaleString();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,21 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Secure Examinations</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            max-width: 400px;
+            width: 100%;
+            padding: 2rem;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+        }
+        .brand-name {
+            color: #0d6efd;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #0d6efd;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.6rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+    </style>
 </head>
-<body class="container mt-5">
+<body>
 
-<h2>Login</h2>
+<div class="login-card">
+    <h2 class="brand-name">Secure Examinations</h2>
+    <p class="text-center text-muted mb-4">Please enter your credentials to log in.</p>
 
-<form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.GET.next }}">
-    <input name="username" class="form-control mb-2" placeholder="Username">
-    <input name="password" type="password" class="form-control mb-2" placeholder="Password">
-    <button class="btn btn-primary">Login</button>
-</form>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Username</label>
+            <input name="username" class="form-control" placeholder="Enter username" required>
+        </div>
 
+        <div class="mb-4">
+            <label class="form-label small fw-bold">Password</label>
+            <input name="password" type="password" class="form-control" placeholder="Enter password" required>
+        </div>
+
+        <button class="btn btn-primary btn-login">Login</button>
+    </form>
+</div>
 
 </body>
 </html>

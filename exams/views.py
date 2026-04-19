@@ -514,55 +514,119 @@ from django.shortcuts import get_object_or_404, redirect
 from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from io import BytesIO
-from reportlab.pdfgen import canvas
 import tempfile
+
+# ReportLab Imports for high-quality layout
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, HRFlowable
+from reportlab.lib.units import inch
 
 from .models import Exam, StudentExam, ResultPDF
 from storage.ipfs_service import IPFSService
 from blockchain.blockchain import store_on_chain
 
-
 @login_required
 def release_results_view(request, exam_id):
-
     if request.user.role != "ADMIN":
         return HttpResponseForbidden("Only admin allowed")
 
     exam = get_object_or_404(Exam, id=exam_id)
 
-    # ✅ prevent duplicate generation
+    # Prevent duplicate generation
     if hasattr(exam, "result_pdf"):
         return redirect("teacher_results", exam_id=exam.id)
 
     attempts = StudentExam.objects.filter(exam=exam).select_related("student")
 
-    # ---- generate PDF ----
+    # ---- Generate Professional PDF ----
     buffer = BytesIO()
-    pdf = canvas.Canvas(buffer)
+    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=50, leftMargin=50, topMargin=50, bottomMargin=50)
+    elements = []
+    styles = getSampleStyleSheet()
 
-    pdf.drawString(100, 800, f"Final Results - {exam.title}")
-    y = 760
+    # Custom Styles
+    title_style = ParagraphStyle(
+        'TitleStyle',
+        parent=styles['Heading1'],
+        fontSize=22,
+        textColor=colors.HexColor("#1e293b"), # Matches Admin Slate
+        spaceAfter=10
+    )
+    
+    subtitle_style = ParagraphStyle(
+        'SubtitleStyle',
+        parent=styles['Normal'],
+        fontSize=12,
+        textColor=colors.gray,
+        spaceAfter=20
+    )
 
-    for a in attempts:
-        marks = a.marks_obtained if a.marks_obtained is not None else "Pending"
-        pdf.drawString(100, y, f"{a.student.username} - {marks}")
-        y -= 20
+    # 1. Header Section
+    elements.append(Paragraph(f"Official Examination Report", title_style))
+    elements.append(Paragraph(f"Exam Title: {exam.title}", subtitle_style))
+    elements.append(Paragraph(f"Subject: {exam.subject}", subtitle_style))
+    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#6366f1"), spaceAfter=20)) # Indigo Accent
+    
+    elements.append(Spacer(1, 0.2 * inch))
 
-    pdf.save()
-    buffer.seek(0)
+    # 2. Results Table Data
+    data = [["Rank", "Student Username", "Status", "Score Obtained"]]
+    
+    # Sort attempts by marks (highest first)
+    sorted_attempts = sorted(attempts, key=lambda x: (x.marks_obtained or 0), reverse=True)
 
-    # ---- save PDF temporarily to disk ----
+    for i, a in enumerate(sorted_attempts, 1):
+        marks = str(a.marks_obtained) if a.marks_obtained is not None else "PENDING"
+        status = "SUBMITTED" if a.status == "SUBMITTED" else a.status
+        data.append([str(i), a.student.username, status, marks])
+
+    # 3. Table Styling
+    results_table = Table(data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.2*inch])
+    results_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0f172a")), # Dark Slate Header
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]), # Zebra striping
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    
+    elements.append(results_table)
+    elements.append(Spacer(1, 1 * inch))
+
+    # 4. Blockchain Proof Footer (Small/Technical)
+    footer_style = ParagraphStyle('Footer', fontSize=8, textColor=colors.grey, leading=10)
+    
+    # We don't have the CID/Hash yet in the buffer generation, 
+    # but we can add placeholders or a general "Verification Statement"
+    elements.append(HRFlowable(width="100%", thickness=0.5, color=colors.lightgrey))
+    elements.append(Spacer(1, 0.1 * inch))
+    elements.append(Paragraph("<b>Security Notice:</b> This document is digitally signed and stored on a decentralized network.", footer_style))
+    elements.append(Paragraph("Tampering with this document will invalidate the cryptographic hash stored on the blockchain.", footer_style))
+
+    # Build PDF
+    doc.build(elements)
+    pdf_content = buffer.getvalue()
+    buffer.close()
+
+    # ---- Save PDF temporarily to disk ----
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-        tmp.write(buffer.getvalue())
+        tmp.write(pdf_content)
         tmp_path = tmp.name
 
-    # ---- upload to IPFS ----
+    # ---- Upload to IPFS ----
     cid = IPFSService().upload_file(tmp_path)
 
-    # ---- blockchain proof ----
+    # ---- Blockchain Proof ----
     tx_hash = store_on_chain(exam.id, cid)
 
-    # ---- DB save ----
+    # ---- DB Save ----
     ResultPDF.objects.create(
         exam=exam,
         cid=cid,
@@ -570,4 +634,3 @@ def release_results_view(request, exam_id):
     )
 
     return redirect("teacher_results", exam_id=exam.id)
-

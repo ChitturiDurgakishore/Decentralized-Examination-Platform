@@ -1,164 +1,254 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Manage Questions</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher | Manage Questions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --teacher-main: #0d9488;
+            --teacher-bg: #f0fdfa;
+            --teacher-dark: #134e4a;
+            --teacher-soft: #ccfbf1;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--teacher-bg);
+            color: #334155;
+        }
+
+        .container { max-width: 1100px; }
+
+        /* Profile & Activity Section */
+        .profile-card {
+            background: white;
+            border-left: 5px solid var(--teacher-main);
+            border-radius: 12px;
+        }
+
+        /* Modern Activity Ticker (Replaces Marquee) */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--teacher-dark);
+            color: #ccfbf1;
+            padding: 8px 0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation: ticker 30s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Cards */
+        .admin-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(13, 148, 136, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        /* Form Controls */
+        input, select, textarea {
+            width: 100% !important;
+            padding: 0.7rem 1rem !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 10px !important;
+            margin-bottom: 10px;
+        }
+        input:focus, select:focus {
+            border-color: var(--teacher-main) !important;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+
+        /* Table */
+        .table-teacher thead th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            border-bottom: 2px solid var(--teacher-soft);
+        }
+
+        .btn-teacher-primary {
+            background-color: var(--teacher-main);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .btn-teacher-primary:hover { background-color: var(--teacher-dark); color: white; }
+
+        .btn-back {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-back:hover { color: var(--teacher-main); }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
 <div class="container py-5">
 
-    <!-- TOP PROFILE CARD -->
-    <div class="card shadow-sm mb-3">
+    <div class="profile-card card shadow-sm mb-3">
         <div class="card-body d-flex justify-content-between align-items-center">
-
-            <div>
-                <h5 class="fw-bold mb-1">{{ request.user.username }}</h5>
-                <div class="text-muted small">
-                    Examiner • Secure Exam Platform
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--teacher-soft);">
+                    <i class="bi bi-person-badge text-teal-700" style="color: var(--teacher-main);"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark">{{ request.user.username }}</h6>
+                    <small class="text-muted">Examiner Control</small>
                 </div>
             </div>
-
             <div class="text-end">
-                <span class="badge bg-dark p-2">Audit Active</span>
-                <div class="small text-muted mt-1">
-                    Actions recorded for transparency
-                </div>
+                <span class="badge rounded-pill px-3 py-2" style="background: #1e293b; color: #f8fafc;">
+                    <i class="bi bi-shield-lock me-1"></i> Audit Active
+                </span>
             </div>
-
         </div>
     </div>
 
-    <!-- SEPARATOR -->
-    <hr class="mb-4">
-
-    <!-- ACTIVITY MARQUEE -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body py-2">
-            <marquee behavior="scroll" direction="left" scrollamount="5">
-                {% for log in logs %}
-                    {{ log.timestamp }} — {{ log.action }}
-                    {% if log.exam %} ({{ log.exam.title }}) {% endif %}
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                {% empty %}
-                    No recent activity
-                {% endfor %}
-            </marquee>
+    <div class="ticker-wrap mb-4 shadow-sm">
+        <div class="ticker">
+            {% for log in logs %}
+                <span class="mx-4"><i class="bi bi-dot"></i> {{ log.timestamp }} — {{ log.action }} {% if log.exam %}({{ log.exam.title }}){% endif %}</span>
+            {% empty %}
+                <span class="mx-4">System Status: Ready. No recent activity logged.</span>
+            {% endfor %}
         </div>
     </div>
 
-    <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-4 px-2">
         <div>
-            <h2 class="fw-bold mb-0">Manage Questions</h2>
-            <small class="text-muted">{{ exam.title }}</small>
+            <h2 class="fw-bold mb-0" style="color: var(--teacher-dark);">Manage Questions</h2>
+            <div class="badge bg-white text-dark border px-3 py-2 mt-2 rounded-pill shadow-sm">
+                <i class="bi bi-journal-check text-teal-600 me-2"></i>{{ exam.title }}
+            </div>
         </div>
-
-        <a href="/exams/my-exams/" class="btn btn-outline-secondary">
-            ← Back to Exams
+        <a href="/exams/my-exams/" class="btn-back">
+            <i class="bi bi-arrow-left-circle-fill fs-5"></i> Back to Exams
         </a>
     </div>
 
-    <!-- ADD QUESTION -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h5 class="mb-3">Add New Question</h5>
-
+    <div class="admin-card card">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-plus-square me-2 text-teal-600"></i>Add New Question</h5>
             <form method="post">
                 {% csrf_token %}
-                {{ form.as_p }}
-
-                <div class="text-end">
-                    <button class="btn btn-success px-4">
-                        Add Question
+                <div class="row">
+                    <div class="col-12">
+                        {{ form.as_p }}
+                    </div>
+                </div>
+                <div class="text-end mt-3">
+                    <button type="submit" class="btn-teacher-primary shadow-sm">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> Add to Exam
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- QUESTIONS TABLE -->
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <h5 class="mb-3">Existing Questions</h5>
-
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th style="width:55%">Question</th>
-                        <th style="width:10%">Type</th>
-                        <th style="width:10%">Marks</th>
-                        <th class="text-end" style="width:25%">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                {% for q in questions %}
-                    <tr>
-                        <td>{{ q.text }}</td>
-
-                        <td>
-                            {% if q.question_type == "MCQ" %}
-                                <span class="badge bg-info">MCQ</span>
-                            {% else %}
-                                <span class="badge bg-secondary">NAT</span>
-                            {% endif %}
-                        </td>
-
-                        <td>{{ q.marks }}</td>
-
-                        <td class="text-end">
-
-                            {% if q.question_type == "MCQ" %}
-                                <a href="/exams/options/{{ q.id }}/"
-                                   class="btn btn-sm btn-outline-info me-1">
-                                    Options
-                                </a>
-                            {% endif %}
-
-                            <a href="/exams/edit-question/{{ q.id }}/"
-                               class="btn btn-sm btn-outline-primary me-1">
-                                Edit
-                            </a>
-
-                            <a href="/exams/delete-question/{{ q.id }}/"
-                               class="btn btn-sm btn-outline-danger">
-                                Delete
-                            </a>
-
-                        </td>
-                    </tr>
-
-                {% empty %}
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            No questions added yet
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-
-            </table>
-
+    <div class="admin-card card">
+        <div class="card-body p-0">
+            <div class="p-4 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark">Existing Questions ({{ questions|length }})</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-teacher table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width:50%">Question Content</th>
+                            <th style="width:12%">Format</th>
+                            <th style="width:10%">Points</th>
+                            <th class="text-end pe-4" style="width:28%">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for q in questions %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-medium text-dark">{{ q.text }}</span>
+                            </td>
+                            <td>
+                                {% if q.question_type == "MCQ" %}
+                                    <span class="badge" style="background: #e0f2fe; color: #0369a1;">MCQ</span>
+                                {% else %}
+                                    <span class="badge" style="background: #fef3c7; color: #92400e;">NAT</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="fw-bold">{{ q.marks }}</span></td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group shadow-sm rounded">
+                                    {% if q.question_type == "MCQ" %}
+                                        <a href="/exams/options/{{ q.id }}/" class="btn btn-sm btn-outline-info" title="Manage Options">
+                                            <i class="bi bi-list-ul"></i> Options
+                                        </a>
+                                    {% endif %}
+                                    <a href="/exams/edit-question/{{ q.id }}/" class="btn btn-sm btn-outline-primary" title="Edit Question">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="/exams/delete-question/{{ q.id }}/" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete this question?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="bi bi-files fs-1 d-block mb-2 opacity-25"></i>
+                                No questions added yet. Use the form above to start building the exam.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
 </div>
 
-<!-- NAT answer toggle -->
 <script>
 const typeField = document.querySelector('select[name="question_type"]');
 const answerField = document.querySelector('input[name="correct_answer"]')?.closest('p');
 
 function toggleAnswer(){
     if(!typeField || !answerField) return;
+    // Show correct answer field only for Numerical Answer Type (NAT)
     answerField.style.display = (typeField.value === "NAT") ? "block" : "none";
 }
-toggleAnswer();
-typeField.addEventListener("change", toggleAnswer);
+
+if(typeField) {
+    toggleAnswer();
+    typeField.addEventListener("change", toggleAnswer);
+}
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
